@@ -34,8 +34,8 @@ export default function App() {
   return (
     <div className="shell">
       <header className="barra">
-        {app ? <a className="nes-btn" href="#/">← MENÚ</a> : <h1 className="titulo">TALLER DE REGALOS</h1>}
-        {hayCarta && <button type="button" className="nes-btn is-warning" onClick={() => setCarta(true)}>💌 DEDICATORIA</button>}
+        {app ? <a className="nes-btn" href="#/">← MENÚ</a> : <h1 className="titulo">Micka's Hub Space</h1>}
+        {hayCarta && <button type="button" className="nes-btn is-warning" onClick={() => setCarta(true)}>💌 LEEME &lt;3</button>}
       </header>
 
       {app ? (
@@ -44,19 +44,33 @@ export default function App() {
         </Suspense>
       ) : (
         <main>
-          <p className="subtitulo">Elige qué quieres crear</p>
+          <p className="subtitulo">Tus Apps</p>
           <div className="hub-grid">
             {APPS.map((a) => (
               <a key={a.id} className="dialog tile" href={`#/${a.id}`}>
-                <span className="tile-emoji">{a.emoji}</span>
+                <span className="tile-emoji">
+                  <img
+                    src={a.icono}
+                    alt={a.titulo}
+                    style={{
+                      width: '1.2em',
+                      height: '1.2em',
+                      objectFit: 'contain',
+                      verticalAlign: 'middle',
+                      display: 'inline-block',
+                    }}
+                  />
+                </span>
                 <h2 className="tile-titulo">{a.titulo}</h2>
                 <p>{a.descripcion}</p>
               </a>
             ))}
-            <div className="dialog tile tile-vacia">
-              <span className="tile-emoji">✨</span>
-              <h2 className="tile-titulo">Más creaciones</h2>
-              <p>Muy pronto…</p>
+            <div className="construccion" aria-label="Señal de construcción">
+              <div className="construccion-cinta construccion-cinta-arriba" />
+              <div className="construccion-contenido">
+                <p className="construccion-texto">PROXIMAMENTE</p>
+              </div>
+              <div className="construccion-cinta construccion-cinta-abajo" />
             </div>
           </div>
         </main>

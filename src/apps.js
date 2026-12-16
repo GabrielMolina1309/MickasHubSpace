@@ -4,9 +4,9 @@ import { lazy } from 'react'
 export const APPS = [
   {
     id: 'cartas',
-    emoji: '🃏',
-    titulo: 'Cartas Pokémon',
-    descripcion: 'Convierte tus fotos en cartas listas para imprimir.',
+    icono: 'https://minecraft.wiki/images/Item_Frame_%28item%29_JE1_BE1.png?10f5c&20230319213514',
+    titulo: 'De fotos a cartas :3',
+    descripcion: 'Puedes hacer tus fotos en cartas que caben en un binder',
     componente: lazy(() => import('./apps/cartas/CartasApp.jsx')),
   },
 ]

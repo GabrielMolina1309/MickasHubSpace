@@ -1,6 +1,18 @@
 {
   "activa": true,
-  "para": "Escribe aquí el nombre de la persona",
-  "mensaje": "Escribe aquí tu carta.\n\nPuedes usar varios párrafos separándolos con una línea en blanco.",
-  "de": "Tu nombre"
+  "para": "mi amorcito",
+  "mensaje": [
+    "Espero que leas esta carta cada vez que abras esta página. <3",
+    "Esta es mi forma de apreciar a mi musa, mi estrella brillante en el cielo. Quiero que estos programas puedan servirte de algo y prometo que será un regalo a largo plazo, ya que siempre estará mejorando. No tengo mucho que dar, pero espero que el esfuerzo de mis manos sea de su agrado, mi realeza.",
+    "Ya son 7 años juntos y aún no me lo puedo creer. Te agradezco por todo lo que has hecho por mí, la persona que me has ayudado a convertirme.",
+    "Es extraño cómo la vida adulta nos va cambiando, pero por dentro seguimos siendo los mismos niños en el colegio hablando de Undertale en el recreo. Aún recuerdo, como si fuera ayer, cuando no podía quitar mis ojos de aquella niña al otro lado de la sala, hablando inglés perfecto. Desde ese día, mi corazón juró una lealtad sin que yo me diera cuenta.",
+    "Ya son 7 años desde que un 17 de diciembre haya tomado la decisión de preguntar si te gustaría salir conmigo, a pesar de que haya pasado una semana y que casi perdiera la segunda parte de la carta que me diste, jaja.",
+    "Es extraño cómo la vida da vueltas y nos hace encontrarnos. Yo no creía en el alma, pero desde que llegaste a mi vida no hay forma de explicar este dolor en mi pecho, este fuego dentro de mí que me quema por dentro y grita tu nombre, que te busca a ti. Esta sensación solo puede ser descrita como mi alma.",
+    "Gracias por ser mi amiga.",
+    "Gracias por todos los momentos que pasamos.",
+    "Gracias por todos los momentos que pasaremos.",
+    "Gracias, Mickaella, por ser el amor de mi vida."
+  ],
+  "de": "Tu admirador secreto ;]"
 }
+

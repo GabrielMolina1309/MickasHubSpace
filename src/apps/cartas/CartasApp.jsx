@@ -36,12 +36,12 @@ export default function CartasApp() {
 
   const [img, setImg] = useState(null)
   const [mensaje, setMensaje] = useState(elegir(M.inicio))
-  const [modo, setModo] = useState('cover')
+  const modo = 'cover'
   const [arteCompleto, setArteCompleto] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [desp, setDesp] = useState({ x: 0, y: 0 })
-  const [fondoModo, setFondoModo] = useState('blur')
-  const [fondoColor, setFondoColor] = useState('#222222')
+  const fondoModo = 'blur'
+  const fondoColor = '#222222'
   const [tema, setTema] = useState('planta')
   const [claro, setClaro] = useState(false)
   const [arrastrando, setArrastrando] = useState(false)
@@ -49,9 +49,9 @@ export default function CartasApp() {
   const [ys, setYs] = useState(YS_INICIAL)
   const [pagina, setPagina] = useState({ color: '#ffffff', imagen: null })
   const [carta, setCarta] = useState({
-    nombre: 'Tu nombre', ps: '120', ataque: 'Abrazo Trueno',
-    desc: 'Un ataque cálido y amistoso que nunca falla. Recupera 30 PS de buenas vibras.',
-    pie: 'Hecho con ♥',
+    nombre: 'Nombre', ps: '120', ataque: 'Titulo ataque',
+    desc: 'Pues lo que hace el ataque :v',
+    pie: 'Algún detalle de la foto',
   })
 
   const decir = useCallback((clave) => setMensaje(elegir(M[clave])), [])
@@ -114,7 +114,6 @@ export default function CartasApp() {
 
   const cambiarZoom = useCallback((d) => setZoom((z) => Math.min(3, Math.max(1, +(z + d).toFixed(2)))), [])
 
-  const elegirModo = (m, clave) => { setModo(m); decir(clave) }
   const alternarArte = (v) => {
     setArteCompleto(v); setDesp({ x: 0, y: 0 }); setZoom(1)
     decir(v ? 'arte_completo_activado' : 'arte_completo_desactivado')
@@ -150,42 +149,23 @@ export default function CartasApp() {
               onDragLeave={() => setArrastrando(false)}
               onDrop={(e) => { e.preventDefault(); setArrastrando(false); cargarFoto(e.dataTransfer.files[0]) }}
             >
-              <button type="button" className="nes-btn is-primary" onClick={() => archivoRef.current.click()}>ELEGIR FOTO</button>
-              <p>o suelta aquí un PNG / JPG / WEBP</p>
+              <button type="button" className="nes-btn is-primary" onClick={() => archivoRef.current.click()}>SUBE LA FOTO AQUI</button>              
               <input ref={archivoRef} type="file" accept={ACEPTADOS.join(',')} hidden
                 onChange={(e) => { cargarFoto(e.target.files[0]); e.target.value = '' }} />
             </div>
             <div className="row">
-              <button type="button" className={`nes-btn ${!arteCompleto ? 'is-success' : ''}`} onClick={() => alternarArte(false)}>CON MARCO</button>
-              <button type="button" className={`nes-btn ${arteCompleto ? 'is-success' : ''}`} onClick={() => alternarArte(true)}>ARTE COMPLETO</button>
+              <button type="button" className={`nes-btn ${!arteCompleto ? 'is-success' : ''}`} onClick={() => alternarArte(false)}>MARCO POKEMON</button>
+              <button type="button" className={`nes-btn ${arteCompleto ? 'is-success' : ''}`} onClick={() => alternarArte(true)}>SOLO IMAGEN</button>
             </div>
-            <div className="row">
-              <button type="button" className={`nes-btn ${modo === 'cover' ? 'is-primary' : ''}`} onClick={() => elegirModo('cover', 'modo_recortar')}>RECORTAR</button>
-              <button type="button" className={`nes-btn ${modo === 'contain' ? 'is-primary' : ''}`} onClick={() => elegirModo('contain', 'modo_foto_completa')}>FOTO COMPLETA</button>
-            </div>
-            {modo === 'cover' ? (
-              <Campo etiqueta={`ZOOM ×${zoom.toFixed(2)} (arrastra o pellizca la carta)`}>
-                <input type="range" min="1" max="3" step="0.05" value={zoom} onChange={(e) => setZoom(+e.target.value)} />
-              </Campo>
-            ) : (
-              <>
-                <div className="row">
-                  <button type="button" className={`nes-btn ${fondoModo === 'blur' ? 'is-warning' : ''}`} onClick={() => { setFondoModo('blur'); decir('fondo_borroso') }}>FONDO BORROSO</button>
-                  <button type="button" className={`nes-btn ${fondoModo === 'solid' ? 'is-warning' : ''}`} onClick={() => { setFondoModo('solid'); decir('fondo_solido') }}>COLOR SÓLIDO</button>
-                </div>
-                {fondoModo === 'solid' && (
-                  <Campo etiqueta="COLOR DE RELLENO">
-                    <input type="color" value={fondoColor} onChange={(e) => setFondoColor(e.target.value)} />
-                  </Campo>
-                )}
-              </>
-            )}
+            <Campo etiqueta={`ZOOM ×${zoom.toFixed(2)}`}>
+              <input type="range" min="1" max="3" step="0.05" value={zoom} onChange={(e) => setZoom(+e.target.value)} />
+            </Campo>
           </Cuadro>
 
           {!arteCompleto && (
-            <Cuadro titulo="CARTA">
-              <Campo etiqueta="TIPO DE CARTA">
-                <select className="sel" value={tema} onChange={(e) => { setTema(e.target.value); decir('tipo_cambiado') }}>
+            <Cuadro titulo="MARCO">
+              <Campo etiqueta="TIPO">
+                <select className="sel" value={tema} onChange={(e) => { setTema(e.target.value); decir(`tipo_${e.target.value}`) }}>
                   {Object.entries(TEMAS).map(([k, t]) => <option key={k} value={k}>{t.label}</option>)}
                 </select>
               </Campo>
@@ -196,30 +176,30 @@ export default function CartasApp() {
                     onChange={(e) => setCarta((c) => ({ ...c, ps: e.target.value.replace(/\D/g, '') }))} />
                 </Campo>
               </div>
-              <Campo etiqueta="ATAQUE / TÍTULO"><input className="nes-input" maxLength={30} value={carta.ataque} onChange={up('ataque')} /></Campo>
+              <Campo etiqueta="ATAQUE"><input className="nes-input" maxLength={30} value={carta.ataque} onChange={up('ataque')} /></Campo>
               <Campo etiqueta="DESCRIPCIÓN"><textarea className="nes-textarea" rows={3} maxLength={140} value={carta.desc} onChange={up('desc')} /></Campo>
-              <Campo etiqueta="PIE DE CARTA"><input className="nes-input" maxLength={40} value={carta.pie} onChange={up('pie')} /></Campo>
+              <Campo etiqueta="DETALLE"><input className="nes-input" maxLength={40} value={carta.pie} onChange={up('pie')} /></Campo>
               <div className="row">
-                <button type="button" className={`nes-btn ${!claro ? 'is-primary' : ''}`} onClick={() => setClaro(false)}>TINTA OSCURA</button>
-                <button type="button" className={`nes-btn ${claro ? 'is-primary' : ''}`} onClick={() => setClaro(true)}>TEXTO CLARO</button>
+                <button type="button" className={`nes-btn ${!claro ? 'is-primary' : ''}`} onClick={() => setClaro(false)}>FONDO BLANCO</button>
+                <button type="button" className={`nes-btn ${claro ? 'is-primary' : ''}`} onClick={() => setClaro(true)}>FONDO NEGRO</button>
               </div>
-              <p className="hint">Consejo: arrastra cualquier texto de la carta hacia arriba o abajo.</p>
-              <button type="button" className="linkbtn" onClick={() => setYs(YS_INICIAL)}>restablecer posición de textos</button>
+              <strong><h4 className="hint">Puedes mover los textos lol</h4></strong>
+              <button type="button" className="linkbtn" onClick={() => setYs(YS_INICIAL)}>Reinciar posición de textos</button>
             </Cuadro>
           )}
 
-          <Cuadro titulo="FONDO DE LA PÁGINA">
-            <Campo etiqueta="COLOR">
-              <input type="color" value={pagina.color}
-                onChange={(e) => { setPagina((p) => ({ ...p, color: e.target.value })); decir('pagina_fondo_color') }} />
-            </Campo>
-            <div className="row">
-              <button type="button" className="nes-btn" onClick={() => fondoArchivoRef.current.click()}>SUBIR IMAGEN</button>
-              <button type="button" className="nes-btn" onClick={quitarFondoPagina}>BLANCO</button>
-              <input ref={fondoArchivoRef} type="file" accept={ACEPTADOS.join(',')} hidden
-                onChange={(e) => { cargarFondoPagina(e.target.files[0]); e.target.value = '' }} />
-            </div>
-          </Cuadro>
+            {/* <Cuadro titulo="FONDO DE LA PÁGINA">
+              <Campo etiqueta="COLOR">
+                <input type="color" value={pagina.color}
+                  onChange={(e) => { setPagina((p) => ({ ...p, color: e.target.value })); decir('pagina_fondo_color') }} />
+              </Campo>
+              <div className="row">
+                <button type="button" className="nes-btn" onClick={() => fondoArchivoRef.current.click()}>SUBIR IMAGEN</button>
+                <button type="button" className="nes-btn" onClick={quitarFondoPagina}>BLANCO</button>
+                <input ref={fondoArchivoRef} type="file" accept={ACEPTADOS.join(',')} hidden
+                  onChange={(e) => { cargarFondoPagina(e.target.files[0]); e.target.value = '' }} />
+              </div>
+            </Cuadro> */}
 
           <div className="save-bar">
             <button type="button" className="nes-btn is-error save" onClick={guardar}>GUARDAR CARTA (PNG)</button>

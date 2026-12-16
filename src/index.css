@@ -26,18 +26,82 @@ a.tile:hover, a.tile:focus-visible { transform: translateY(-3px); }
 .tile-emoji { font-size: 44px; line-height: 1; }
 .tile-titulo { font-size: 12px; margin: 12px 0 8px; line-height: 1.6; }
 .tile p { margin: 0; }
-.tile-vacia { opacity: 0.55; border-style: dashed; }
+
+.construccion {
+  min-height: 190px;
+  border: 5px solid var(--ink);
+  border-radius: 8px;
+  background: #ffd800;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 20px 1fr 20px;
+  position: relative;
+}
+.construccion-cinta {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--ink) 0,
+    var(--ink) 18px,
+    #ffd800 18px,
+    #ffd800 36px
+  );
+  border-bottom: 3px solid var(--ink);
+}
+.construccion-cinta-abajo {
+  border-bottom: 0;
+  border-top: 3px solid var(--ink);
+}
+.construccion-contenido {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+}
+.construccion-icono {
+  font-size: 38px;
+  line-height: 1;
+}
+.construccion-texto {
+  width: 100%;
+  max-width: 220px;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  background: #181818;
+  color: #ffd800;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: center;
+  padding: 12px 8px;
+  overflow: hidden;
+  margin: 0;
+  text-transform: uppercase;
+  box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.25);
+}
 
 /* Dedicatoria */
 .modal-fondo { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-.modal { max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; margin: 0; padding: 20px 22px; }
-.carta-texto { white-space: pre-wrap; line-height: 1.25; font-size: 24px; margin: 0 0 12px; }
+.modal { max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; margin: 0; padding: 20px 22px; }
+.carta-texto { white-space: pre-wrap; line-height: 1.45; font-size: 24px; margin: 0 0 16px; }
 .carta-firma { text-align: right; font-size: 24px; margin: 0 0 16px; }
 
 /* Cartas */
 .mensaje p { margin: 0; padding: 4px 6px; font-size: 26px; line-height: 1.3; }
 .blink { animation: blink 0.9s steps(2, start) infinite; }
 @keyframes blink { to { visibility: hidden; } }
+
+.cartas {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.78)),
+    url('https://images7.alphacoders.com/669/thumb-1920-669896.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
 
 .layout { display: grid; grid-template-columns: minmax(320px, 430px) 1fr; gap: 18px; align-items: start; }
 .field { display: block; margin-bottom: 10px; flex: 1; }
