@@ -1,0 +1,20 @@
+{
+  "_ayuda": "Escribe el mensaje de cada situación. Puede ser un texto o una lista de textos (se elige uno al azar). Si lo dejas vacío (\"\"), el cuadro de diálogo no aparece.",
+
+  "inicio": "",
+  "foto_subida": "",
+  "foto_formato_invalido": "",
+  "foto_error": "",
+  "modo_recortar": "",
+  "modo_foto_completa": "",
+  "fondo_borroso": "",
+  "fondo_solido": "",
+  "arte_completo_activado": "",
+  "arte_completo_desactivado": "",
+  "tipo_cambiado": "",
+  "texto_movido": "",
+  "pagina_fondo_color": "",
+  "pagina_fondo_imagen": "",
+  "pagina_fondo_quitado": "",
+  "carta_guardada": ""
+}
