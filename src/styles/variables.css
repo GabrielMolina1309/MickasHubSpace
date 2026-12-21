@@ -1,0 +1,35 @@
+/* ===== GLOBAL DESIGN TOKENS =====
+   Change a value here and it updates everywhere in the website. */
+:root {
+  /* Colors */
+  --color-fondo: #ffffff;       /* page background */
+  --color-tinta: #181818;       /* text and borders */
+  --color-papel: #fffdf5;       /* dialog box background */
+  --color-acento: #d03028;      /* dialog titles */
+  --color-dorado: #f8d030;
+  --color-sombra: rgba(0, 0, 0, 0.35);
+  --color-zona-subida: #f3efdc; /* photo drop zone */
+  --color-zona-subida-hover: #ffe68a;
+  --color-construccion: #ffd800; /* "PROXIMAMENTE" sign */
+
+  /* Fonts (loaded from Google Fonts in index.html) */
+  --fuente-titulos: 'Press Start 2P', monospace;
+  --fuente-texto: 'VT323', monospace;
+  --tam-texto: 22px;
+  --tam-texto-movil: 20px;
+
+  /* Shape */
+  --borde: 4px solid var(--color-tinta);
+  --radio: 8px;
+  --sombra-caja: 4px 4px 0 var(--color-sombra);
+
+  /* Layout */
+  --ancho-max: 1280px;
+  --ancho-panel: 430px;         /* controls column width on desktop */
+  --ancho-dedicatoria: 680px;   /* dedication letter window */
+  --alto-boton: 44px;           /* minimum tap size */
+
+  /* Card maker page background: image + white veil on top (0 = see image fully, 1 = pure white) */
+  --cartas-fondo-imagen: url('../public/backgrounds/dynamic-wang-UtUa7GYW300-unsplash.jpg');
+  --cartas-fondo-velo: rgba(255, 255, 255, 0.78);
+}

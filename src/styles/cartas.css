@@ -1,0 +1,39 @@
+/* ===== CARD MAKER PAGE =====
+   NOTE: the colors/shapes drawn INSIDE the card live in cardLayout.js + themes.js, not here. */
+
+/* Page background (image + veil). Change both in variables.css */
+.cartas {
+  background-image: linear-gradient(var(--cartas-fondo-velo), var(--cartas-fondo-velo)), var(--cartas-fondo-imagen);
+  background-size: cover; background-position: center; background-attachment: fixed; background-repeat: no-repeat;
+}
+
+/* Message box (texts come from src/content/mensajes.json) */
+.mensaje p { margin: 0; padding: 4px 6px; font-size: 26px; line-height: 1.3; }
+
+/* Two columns: controls | preview */
+.layout { display: grid; grid-template-columns: minmax(320px, var(--ancho-panel)) 1fr; gap: 18px; align-items: start; }
+
+/* Photo drop zone */
+.drop { border: 4px dashed var(--color-tinta); border-radius: 6px; padding: 14px; text-align: center; background: var(--color-zona-subida); }
+.drop.over { background: var(--color-zona-subida-hover); }
+.drop p { margin: 8px 0 0; }
+
+/* Save button */
+.save { width: 100%; font-size: 14px; padding: 12px; }
+.save-bar { margin-bottom: 8px; }
+
+/* Live preview */
+.preview { display: flex; justify-content: center; align-items: flex-start; padding: 8px; min-height: 300px; position: sticky; top: 10px; }
+.stage-frame { line-height: 0; border-radius: 14px; box-shadow: 0 6px 0 var(--color-sombra); touch-action: none; }
+
+/* Mobile: single column, preview first, save button fixed at the bottom */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .preview { order: -1; position: static; padding: 4px 20px; min-height: 0; } /* side gutters let you scroll with your finger */
+  .save-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.95); border-top: var(--borde);
+  }
+  .cartas { padding-bottom: 84px; } /* room for the fixed save bar */
+}

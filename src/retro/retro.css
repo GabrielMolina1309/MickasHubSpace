@@ -1,0 +1,22 @@
+/* Everything is scoped under .rt so it never restyles the rest of the hub. */
+.rt {
+  min-height: 100vh; padding: 16px;
+  background: var(--rt-page, #000) var(--rt-wallpaper, none);
+  background-repeat: var(--rt-repeat, repeat);
+  background-position: var(--rt-position, bottom right);
+  background-attachment: fixed;
+  background-size: var(--rt-wall-size, auto);
+  border: var(--rt-frame, none);
+  font: var(--rt-size, 14px)/1.5 var(--rt-font, Verdana, Arial, sans-serif);
+  color: var(--rt-text, #fff);
+}
+.rt-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 800px; margin: 0 auto; align-items: start; }
+.rt-box { background: var(--rt-box, #000); border: var(--rt-border, 2px solid); padding: 12px; margin-bottom: 16px; overflow-wrap: anywhere; }
+.rt-box h2 { font: bold 1.2em var(--rt-font, Verdana, Arial, sans-serif); color: var(--rt-title, var(--rt-text)); margin: 0 0 8px; }
+.rt-box img { max-width: 100%; }
+.rt a, .rt a:visited { color: var(--rt-link, #9cf); text-decoration: underline; }
+.rt a:hover { color: var(--rt-hover, #fff); }
+.rt-nav, .rt-contact { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.rt-contact { display: grid; grid-template-columns: 1fr 1fr; }
+.rt-credit { display: inline-block; background: #fff; padding: 4px 8px; }
+.rt a.rt-credit { color: #111; }

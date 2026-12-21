@@ -1,0 +1,47 @@
+/* ===== BASE: page, text, buttons, inputs, dialog boxes ===== */
+
+* { image-rendering: pixelated; box-sizing: border-box; }
+canvas { image-rendering: auto; } /* photos on the card stay smooth */
+
+html, body {
+  margin: 0; min-height: 100%;
+  background: var(--color-fondo); color: var(--color-tinta);
+  font-family: var(--fuente-texto); font-size: var(--tam-texto);
+}
+h1, h2, h3, .nes-btn { font-family: var(--fuente-titulos); }
+
+/* Page container + top bar */
+.shell { max-width: var(--ancho-max); margin: 0 auto; padding: 14px; }
+.barra { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.titulo { font-size: 18px; margin: 0; line-height: 1.4; }
+.cargando { font-size: 26px; }
+
+/* Double-border "RPG" dialog box. Used by every panel. */
+.dialog {
+  background: var(--color-papel); border: var(--borde); border-radius: var(--radio); padding: 14px 16px;
+  box-shadow: inset 0 0 0 3px var(--color-papel), inset 0 0 0 6px var(--color-tinta), var(--sombra-caja);
+  margin-bottom: 16px;
+}
+.dialog-title { font-size: 12px; margin: 0 0 12px; color: var(--color-acento); line-height: 1.5; }
+
+/* Buttons (extends nes.css .nes-btn) */
+.nes-btn { font-size: 11px; padding: 8px 12px; min-height: var(--alto-boton); display: inline-flex; align-items: center; justify-content: center; }
+.linkbtn { background: none; border: 0; font: inherit; text-decoration: underline; cursor: pointer; color: var(--color-tinta); padding: 8px 0; margin-right: 12px; }
+
+/* Form fields */
+.field { display: block; margin-bottom: 10px; flex: 1; }
+.field > span { display: block; font-size: 20px; margin-bottom: 2px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+.nes-input, .nes-textarea, .sel { font-family: var(--fuente-texto); font-size: var(--tam-texto); width: 100%; }
+.sel { border: var(--borde); padding: 8px; background: #fff; }
+input[type='range'] { width: 100%; height: 32px; }
+input[type='color'] { width: 100%; height: var(--alto-boton); border: var(--borde); background: #fff; padding: 0; }
+.hint { margin: 4px 0; opacity: 0.75; }
+
+/* Blinking ▼ indicator */
+.blink { animation: blink 0.9s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+
+@media (max-width: 900px) {
+  html, body { font-size: var(--tam-texto-movil); }
+}

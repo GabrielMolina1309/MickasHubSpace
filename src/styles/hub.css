@@ -1,0 +1,29 @@
+/* ===== HUB (MySpace profile). Accent colors come from the spiral wallpaper. ===== */
+.perfil { --rosa: #ff2bd6; --cian: #00f0ff; --lima: #b6ff00; max-width: 800px; margin: 0 auto; }
+.rt .perfil a, .rt .perfil a:visited { color: var(--cian); }
+.rt .perfil a:hover, .rt .perfil a:focus-visible { color: var(--lima); }
+.perfil-barra { background: var(--rt-box); border: 3px solid; border-image: linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, magenta) 1; padding: 12px; margin-bottom: 16px; }
+.perfil-barra h1 { font-size: 16px; line-height: 1.5; margin: 0 0 8px; color: #fff; }
+.perfil-barra nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.perfil .rt-box { border: 3px solid var(--cian); color: #fff; }
+.perfil .rt-box h2 { background: var(--rosa); color: #000; margin: -12px -12px 12px; padding: 6px 12px; }
+.perfil-foto { font-size: 80px; text-align: center; border: 3px dashed var(--lima); }
+.perfil-foto img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.perfil-audio { display: block; width: 100%; margin-top: 12px; color-scheme: dark; }
+.perfil-carta { width: 100%; min-height: 44px; font: 12px var(--fuente-titulos); background: var(--lima); color: #000; border: 3px outset var(--lima); cursor: pointer; }
+.perfil-top { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; text-align: center; }
+.perfil-top > * { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border: 2px solid var(--rosa); }
+.perfil-top > .perfil-proximamente {
+  justify-content: center;
+  min-height: 100px;
+  color: #0a100d;
+  background: linear-gradient(135deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00aaff, #5856d6, #af52de);
+  border: 2px solid var(--rt-text);
+}
+.perfil-icono { width: 64px; height: 64px; display: grid; place-items: center; font-size: 40px; }
+.perfil-icono img { grid-area: 1 / 1; width: 64px; height: 64px; object-fit: contain; }
+.perfil-icono { line-height: 1; }
+.perfil-icono.ok { font-size: 0; }
+.menu-page .modal { color: var(--color-tinta); }
+.rt .perfil .perfil-top a { text-decoration: none; }
+.rt .perfil .perfil-top small { color: #fff; }
