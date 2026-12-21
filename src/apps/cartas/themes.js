@@ -1,3 +1,6 @@
+// CARD TYPES. a = top color, b = bottom color of the gradient, stripe = texture color.
+// Add a new type by adding another block here: it appears in the selector automatically.
+// For a message when it is selected, add "tipo_<key>" in src/content/mensajes.json.
 export const TEMAS = {
   planta: {
     label: 'PLANTA',

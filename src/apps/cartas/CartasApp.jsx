@@ -1,139 +1,34 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import CardStage, { CARD_W, CARD_H } from './CardStage'
-import { TEMAS } from './themes'
-import M from '../../content/mensajes.json'
-
-const ACEPTADOS = ['image/png', 'image/jpeg', 'image/webp']
-const YS_INICIAL = { nombre: 46, ps: 46, ataque: 636, desc: 716, pie: 936 }
-// Un mensaje puede ser texto o lista de textos (se elige uno al azar).
-const elegir = (v) => (Array.isArray(v) ? (v.length ? v[Math.floor(Math.random() * v.length)] : '') : v || '')
-
-function Cuadro({ titulo, children }) {
-  return (
-    <section className="dialog">
-      {titulo && <h2 className="dialog-title">{titulo}</h2>}
-      {children}
-    </section>
-  )
-}
-
-function Campo({ etiqueta, children }) {
-  return (
-    <label className="field">
-      <span>{etiqueta}</span>
-      {children}
-    </label>
-  )
-}
+// CARD MAKER PAGE: only wires hooks (logic) to panels (looks). Nothing else lives here.
+//   hooks/  -> what things DO        panels/ + CardStage.jsx -> what things LOOK like
+//   styles/cartas.css -> page layout  cardLayout.js + themes.js -> the card's own colors
+import { useRef } from 'react'
+import CardStage from './CardStage'
+import PanelFoto from './panels/PanelFoto'
+import PanelTexto from './panels/PanelTexto'
+// import PanelFondoPagina from './panels/PanelFondoPagina'   // <- page background panel (disabled)
+import { useMensajes } from './hooks/useMensajes'
+import { useFoto } from './hooks/useFoto'
+import { useTextoCarta } from './hooks/useTextoCarta'
+// import { useFondoPagina } from './hooks/useFondoPagina'    // <- page background logic (disabled)
+import { useEscalaPreview } from './hooks/useEscalaPreview'
+import { guardarPng } from './utils/exportarPng'
 
 export default function CartasApp() {
   const stageRef = useRef(null)
-  const wrapRef = useRef(null)
-  const archivoRef = useRef(null)
-  const fondoArchivoRef = useRef(null)
-  const urlFoto = useRef(null)
-  const urlFondo = useRef(null)
-
-  const [img, setImg] = useState(null)
-  const [mensaje, setMensaje] = useState(elegir(M.inicio))
-  const modo = 'cover'
-  const [arteCompleto, setArteCompleto] = useState(false)
-  const [zoom, setZoom] = useState(1)
-  const [desp, setDesp] = useState({ x: 0, y: 0 })
-  const fondoModo = 'blur'
-  const fondoColor = '#222222'
-  const [tema, setTema] = useState('planta')
-  const [claro, setClaro] = useState(false)
-  const [arrastrando, setArrastrando] = useState(false)
-  const [escala, setEscala] = useState(0.5)
-  const [ys, setYs] = useState(YS_INICIAL)
-  const [pagina, setPagina] = useState({ color: '#ffffff', imagen: null })
-  const [carta, setCarta] = useState({
-    nombre: 'Nombre', ps: '120', ataque: 'Titulo ataque',
-    desc: 'Pues lo que hace el ataque :v',
-    pie: 'Algún detalle de la foto',
-  })
-
-  const decir = useCallback((clave) => setMensaje(elegir(M[clave])), [])
-  const up = (k) => (e) => setCarta((c) => ({ ...c, [k]: e.target.value }))
-
-  // Fondo de la página (color o imagen); se restablece al salir.
-  useEffect(() => {
-    const s = document.body.style
-    s.backgroundColor = pagina.color
-    s.backgroundImage = pagina.imagen ? `url(${pagina.imagen})` : ''
-    s.backgroundSize = 'cover'
-    s.backgroundPosition = 'center'
-    s.backgroundAttachment = 'fixed'
-    return () => { s.backgroundColor = ''; s.backgroundImage = ''; s.backgroundSize = ''; s.backgroundPosition = ''; s.backgroundAttachment = '' }
-  }, [pagina])
-
-  // Ajusta la vista previa al espacio disponible; la exportación siempre es 750×1050.
-  useEffect(() => {
-    const ajustar = () => {
-      const movil = window.innerWidth < 900
-      const w = wrapRef.current.clientWidth - (movil ? 40 : 24)
-      const h = window.innerHeight - (movil ? 170 : 120)
-      setEscala(Math.max(0.25, Math.min(w / CARD_W, h / CARD_H, 1)))
-    }
-    ajustar()
-    const ro = new ResizeObserver(ajustar)
-    ro.observe(wrapRef.current)
-    window.addEventListener('resize', ajustar)
-    return () => { ro.disconnect(); window.removeEventListener('resize', ajustar) }
-  }, [])
-
-  const cargarFoto = useCallback((archivo) => {
-    if (!archivo) return
-    if (!ACEPTADOS.includes(archivo.type)) { decir('foto_formato_invalido'); return }
-    const url = URL.createObjectURL(archivo)
-    const im = new Image()
-    im.onload = () => {
-      if (urlFoto.current) URL.revokeObjectURL(urlFoto.current)
-      urlFoto.current = url
-      setImg(im); setDesp({ x: 0, y: 0 }); setZoom(1)
-      decir('foto_subida')
-    }
-    im.onerror = () => { URL.revokeObjectURL(url); decir('foto_error') }
-    im.src = url
-  }, [decir])
-
-  const cargarFondoPagina = (archivo) => {
-    if (!archivo || !ACEPTADOS.includes(archivo.type)) return
-    if (urlFondo.current) URL.revokeObjectURL(urlFondo.current)
-    urlFondo.current = URL.createObjectURL(archivo)
-    setPagina((p) => ({ ...p, imagen: urlFondo.current }))
-    decir('pagina_fondo_imagen')
-  }
-
-  const quitarFondoPagina = () => {
-    if (urlFondo.current) { URL.revokeObjectURL(urlFondo.current); urlFondo.current = null }
-    setPagina({ color: '#ffffff', imagen: null })
-    decir('pagina_fondo_quitado')
-  }
-
-  const cambiarZoom = useCallback((d) => setZoom((z) => Math.min(3, Math.max(1, +(z + d).toFixed(2)))), [])
-
-  const alternarArte = (v) => {
-    setArteCompleto(v); setDesp({ x: 0, y: 0 }); setZoom(1)
-    decir(v ? 'arte_completo_activado' : 'arte_completo_desactivado')
-  }
+  const { mensaje, decir } = useMensajes()
+  const foto = useFoto(decir)
+  const texto = useTextoCarta(decir)
+  // const fondo = useFondoPagina(decir)                       // <- to re-enable: uncomment this line,
+  const { wrapRef, escala } = useEscalaPreview()              //    the two imports above and <PanelFondoPagina> below
 
   const guardar = () => {
-    const st = stageRef.current
-    // Se renderiza a tamaño lógico exacto y luego se restaura la vista previa.
-    st.width(CARD_W); st.height(CARD_H); st.scale({ x: 1, y: 1 })
-    const url = st.toDataURL({ pixelRatio: 1, mimeType: 'image/png' })
-    st.width(CARD_W * escala); st.height(CARD_H * escala); st.scale({ x: escala, y: escala }); st.batchDraw()
-    const slug = carta.nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mi'
-    const a = document.createElement('a')
-    a.href = url; a.download = `${slug}-carta.png`
-    document.body.appendChild(a); a.click(); a.remove()
+    guardarPng(stageRef.current, escala, texto.carta.nombre)
     decir('carta_guardada')
   }
 
   return (
     <div className="cartas">
+      {/* Message box: only shown when the current message is not empty */}
       {mensaje && (
         <div className="dialog mensaje" role="status">
           <p>{mensaje} <span className="blink">▼</span></p>
@@ -141,79 +36,20 @@ export default function CartasApp() {
       )}
 
       <main className="layout">
+        {/* LEFT: controls */}
         <div className="controls">
-          <Cuadro titulo="FOTO">
-            <div
-              className={`drop ${arrastrando ? 'over' : ''}`}
-              onDragOver={(e) => { e.preventDefault(); setArrastrando(true) }}
-              onDragLeave={() => setArrastrando(false)}
-              onDrop={(e) => { e.preventDefault(); setArrastrando(false); cargarFoto(e.dataTransfer.files[0]) }}
-            >
-              <button type="button" className="nes-btn is-primary" onClick={() => archivoRef.current.click()}>SUBE LA FOTO AQUI</button>              
-              <input ref={archivoRef} type="file" accept={ACEPTADOS.join(',')} hidden
-                onChange={(e) => { cargarFoto(e.target.files[0]); e.target.value = '' }} />
-            </div>
-            <div className="row">
-              <button type="button" className={`nes-btn ${!arteCompleto ? 'is-success' : ''}`} onClick={() => alternarArte(false)}>MARCO POKEMON</button>
-              <button type="button" className={`nes-btn ${arteCompleto ? 'is-success' : ''}`} onClick={() => alternarArte(true)}>SOLO IMAGEN</button>
-            </div>
-            <Campo etiqueta={`ZOOM ×${zoom.toFixed(2)}`}>
-              <input type="range" min="1" max="3" step="0.05" value={zoom} onChange={(e) => setZoom(+e.target.value)} />
-            </Campo>
-          </Cuadro>
-
-          {!arteCompleto && (
-            <Cuadro titulo="MARCO">
-              <Campo etiqueta="TIPO">
-                <select className="sel" value={tema} onChange={(e) => { setTema(e.target.value); decir(`tipo_${e.target.value}`) }}>
-                  {Object.entries(TEMAS).map(([k, t]) => <option key={k} value={k}>{t.label}</option>)}
-                </select>
-              </Campo>
-              <div className="row">
-                <Campo etiqueta="NOMBRE"><input className="nes-input" maxLength={20} value={carta.nombre} onChange={up('nombre')} /></Campo>
-                <Campo etiqueta="PS">
-                  <input className="nes-input" inputMode="numeric" maxLength={3} value={carta.ps}
-                    onChange={(e) => setCarta((c) => ({ ...c, ps: e.target.value.replace(/\D/g, '') }))} />
-                </Campo>
-              </div>
-              <Campo etiqueta="ATAQUE"><input className="nes-input" maxLength={30} value={carta.ataque} onChange={up('ataque')} /></Campo>
-              <Campo etiqueta="DESCRIPCIÓN"><textarea className="nes-textarea" rows={3} maxLength={140} value={carta.desc} onChange={up('desc')} /></Campo>
-              <Campo etiqueta="DETALLE"><input className="nes-input" maxLength={40} value={carta.pie} onChange={up('pie')} /></Campo>
-              <div className="row">
-                <button type="button" className={`nes-btn ${!claro ? 'is-primary' : ''}`} onClick={() => setClaro(false)}>FONDO BLANCO</button>
-                <button type="button" className={`nes-btn ${claro ? 'is-primary' : ''}`} onClick={() => setClaro(true)}>FONDO NEGRO</button>
-              </div>
-              <strong><h4 className="hint">Puedes mover los textos lol</h4></strong>
-              <button type="button" className="linkbtn" onClick={() => setYs(YS_INICIAL)}>Reinciar posición de textos</button>
-            </Cuadro>
-          )}
-
-            {/* <Cuadro titulo="FONDO DE LA PÁGINA">
-              <Campo etiqueta="COLOR">
-                <input type="color" value={pagina.color}
-                  onChange={(e) => { setPagina((p) => ({ ...p, color: e.target.value })); decir('pagina_fondo_color') }} />
-              </Campo>
-              <div className="row">
-                <button type="button" className="nes-btn" onClick={() => fondoArchivoRef.current.click()}>SUBIR IMAGEN</button>
-                <button type="button" className="nes-btn" onClick={quitarFondoPagina}>BLANCO</button>
-                <input ref={fondoArchivoRef} type="file" accept={ACEPTADOS.join(',')} hidden
-                  onChange={(e) => { cargarFondoPagina(e.target.files[0]); e.target.value = '' }} />
-              </div>
-            </Cuadro> */}
-
+          <PanelFoto foto={foto} />
+          {!foto.arteCompleto && <PanelTexto texto={texto} />}
+          {/* <PanelFondoPagina fondo={fondo} /> */}
           <div className="save-bar">
             <button type="button" className="nes-btn is-error save" onClick={guardar}>GUARDAR CARTA (PNG)</button>
           </div>
         </div>
 
+        {/* RIGHT: live preview */}
         <div className="preview" ref={wrapRef}>
           <div className="stage-frame">
-            <CardStage
-              stageRef={stageRef} escala={escala} img={img} modo={modo} zoom={zoom} desp={desp}
-              onDesp={setDesp} onZoom={cambiarZoom} fondoModo={fondoModo} fondoColor={fondoColor}
-              tema={tema} carta={carta} claro={claro} ys={ys} arteCompleto={arteCompleto}
-              onY={(k, y) => { setYs((s) => ({ ...s, [k]: y })); decir('texto_movido') }}
-            />
+            <CardStage stageRef={stageRef} escala={escala} foto={foto} texto={texto} />
           </div>
         </div>
       </main>

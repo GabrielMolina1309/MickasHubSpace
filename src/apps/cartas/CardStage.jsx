@@ -1,44 +1,26 @@
+// THE CARD CANVAS (drawing only). Sizes/colors: cardLayout.js and themes.js. No app logic here.
+// Layers, bottom to top:
+//   1 frame      2 photo      3 overlay (bevel, header bar, text box)      4 texts
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Stage, Layer, Group, Rect, Image as KImage, Text, Shape } from 'react-konva'
 import { TEMAS } from './themes'
+import { ZOOM } from './config'
+import { clamp, trazoRedondeado, crearDesenfoque } from './utils/canvasHelpers'
+import {
+  CARD_W, CARD_H, VENTANA, COMPLETA, RADIO_CARTA, INTERIOR, BISEL, CABECERA, CAJA_TEXTO,
+  COLORES, RAYAS, FUENTE, SOMBRA_TEXTO, TEXTOS,
+} from './cardLayout'
 
-export const CARD_W = 750
-export const CARD_H = 1050
-const VENTANA = { x: 60, y: 120, w: 630, h: 472 } // ventana de arte ~4:3
-const COMPLETA = { x: 0, y: 0, w: CARD_W, h: CARD_H } // arte completo
-const FONT = 'VT323, monospace'
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
-
-function trazoRedondeado(ctx, x, y, w, h, r) {
-  ctx.beginPath()
-  ctx.moveTo(x + r, y)
-  ctx.arcTo(x + w, y, x + w, y + h, r)
-  ctx.arcTo(x + w, y + h, x, y + h, r)
-  ctx.arcTo(x, y + h, x, y, r)
-  ctx.arcTo(x, y, x + w, y, r)
-  ctx.closePath()
-}
-
-// Copia diminuta de la foto; al ampliarla se obtiene un desenfoque barato y compatible con todos los navegadores.
-function crearDesenfoque(img, W) {
-  const w = Math.round(W.w / 12)
-  const h = Math.round(W.h / 12)
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  const s = Math.max(w / img.width, h / img.height)
-  c.getContext('2d').drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s)
-  return c
-}
-
-export default function CardStage({
-  stageRef, escala, img, modo, zoom, desp, onDesp, onZoom, fondoModo, fondoColor,
-  tema, carta, claro, ys, onY, arteCompleto,
-}) {
+export default function CardStage({ stageRef, escala, foto, texto }) {
+  const { img, modo, zoom, desp, fondoModo, fondoColor, arteCompleto } = foto
+  const { carta, tema, claro, ys } = texto
   const T = TEMAS[tema]
-  const W = arteCompleto ? COMPLETA : VENTANA
-  const [tick, setTick] = useState(0)
-  const pinza = useRef(null)
+  const W = arteCompleto ? COMPLETA : VENTANA // area where the photo is drawn
+  const cx = W.x + W.w / 2
+  const cy = W.y + W.h / 2
+
+  const [tick, setTick] = useState(0)   // bumps when the web font finishes loading
+  const pinza = useRef(null)             // last distance between two fingers
 
   useEffect(() => {
     if (!document.fonts) return
@@ -50,124 +32,128 @@ export default function CardStage({
     [img, modo, fondoModo, W],
   )
 
-  const cx = W.x + W.w / 2
-  const cy = W.y + W.h / 2
-  let foto
-
+  // ---------- PHOTO (what goes inside the window) ----------
+  let contenidoFoto
   if (img && modo === 'cover') {
+    // Crop mode: fill the window, draggable, never leaves empty gaps
     const s = Math.max(W.w / img.width, W.h / img.height) * zoom
     const mx = Math.max(0, (img.width * s - W.w) / 2)
     const my = Math.max(0, (img.height * s - W.h) / 2)
-    const ox = clamp(desp.x, -mx, mx)
-    const oy = clamp(desp.y, -my, my)
-    foto = (
+    contenidoFoto = (
       <KImage
-        image={img} x={cx + ox} y={cy + oy} offsetX={img.width / 2} offsetY={img.height / 2}
-        scaleX={s} scaleY={s} draggable
+        image={img} offsetX={img.width / 2} offsetY={img.height / 2} scaleX={s} scaleY={s} draggable
+        x={cx + clamp(desp.x, -mx, mx)} y={cy + clamp(desp.y, -my, my)}
         onDragMove={(e) => {
           e.target.x(cx + clamp(e.target.x() - cx, -mx, mx))
           e.target.y(cy + clamp(e.target.y() - cy, -my, my))
         }}
-        onDragEnd={(e) => onDesp({ x: e.target.x() - cx, y: e.target.y() - cy })}
+        onDragEnd={(e) => foto.setDesp({ x: e.target.x() - cx, y: e.target.y() - cy })}
       />
     )
   } else if (img) {
+    // Whole-photo mode: fit inside the window, fill the leftover space
     const s = Math.min(W.w / img.width, W.h / img.height)
     const w = img.width * s
     const h = img.height * s
-    foto = (
+    contenidoFoto = (
       <>
         {fondoModo === 'blur' && desenfoque ? (
           <>
-            <KImage image={desenfoque} x={W.x} y={W.y} width={W.w} height={W.h} listening={false} />
-            <Rect x={W.x} y={W.y} width={W.w} height={W.h} fill="#000" opacity={0.45} listening={false} />
+            <KImage image={desenfoque} {...W} listening={false} />
+            <Rect {...W} fill="#000" opacity={COLORES.desenfoqueOscuro} listening={false} />
           </>
         ) : (
-          <Rect x={W.x} y={W.y} width={W.w} height={W.h} fill={fondoColor} listening={false} />
+          <Rect {...W} fill={fondoColor} listening={false} />
         )}
         <KImage image={img} x={cx - w / 2} y={cy - h / 2} width={w} height={h} listening={false} />
       </>
     )
   } else {
-    foto = (
+    // No photo yet: placeholder
+    contenidoFoto = (
       <>
-        <Rect x={W.x} y={W.y} width={W.w} height={W.h} fill={T.a} listening={false} />
-        <Text x={W.x} y={cy - 28} width={W.w} align="center" text="SUBE UNA FOTO" fontFamily={FONT}
-          fontSize={56} fill="#181818" opacity={0.55} listening={false} />
+        <Rect {...W} fill={T.a} listening={false} />
+        <Text x={W.x} y={cy - 28} width={W.w} align="center" text="SUBE UNA FOTO" fontFamily={FUENTE}
+          fontSize={56} fill={COLORES.textoVacio} opacity={0.55} listening={false} />
       </>
     )
   }
 
-  const tinta = claro ? '#FFFFFF' : '#181818'
-  const panel = claro ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.88)'
+  // ---------- TEXT (shared style for the 5 draggable texts) ----------
   const propsTexto = {
-    fontFamily: FONT, fill: tinta, draggable: true,
-    shadowColor: '#000', shadowOffsetX: 3, shadowOffsetY: 3, shadowBlur: 0, shadowOpacity: claro ? 1 : 0,
-    dragBoundFunc(pos) { return { x: this.absolutePosition().x, y: pos.y } }, // solo arrastre vertical
+    fontFamily: FUENTE, draggable: true,
+    fill: claro ? COLORES.tintaClara : COLORES.tintaOscura,
+    shadowColor: '#000', shadowOffsetX: SOMBRA_TEXTO.x, shadowOffsetY: SOMBRA_TEXTO.y, shadowBlur: 0, shadowOpacity: claro ? 1 : 0,
+    dragBoundFunc(pos) { return { x: this.absolutePosition().x, y: pos.y } }, // vertical drag only
   }
+  const textoNodo = (clave, contenido, extra = {}) => {
+    const t = TEXTOS[clave]
+    return (
+      <Text {...propsTexto} {...extra} x={t.x} y={ys[clave]} width={t.width} fontSize={t.size} lineHeight={t.lineHeight}
+        text={contenido} onDragEnd={(e) => texto.moverTexto(clave, e.target.y())} />
+    )
+  }
+  const panel = claro ? COLORES.panelParaTintaClara : COLORES.panelParaTintaOscura
 
   return (
     <Stage
       ref={stageRef} width={CARD_W * escala} height={CARD_H * escala} scaleX={escala} scaleY={escala}
-      onWheel={(e) => { e.evt.preventDefault(); onZoom(e.evt.deltaY < 0 ? 0.1 : -0.1) }}
-      onTouchMove={(e) => {
+      onWheel={(e) => { e.evt.preventDefault(); foto.cambiarZoom(e.evt.deltaY < 0 ? ZOOM.rueda : -ZOOM.rueda) }}
+      onTouchMove={(e) => { // two-finger pinch = zoom
         const t = e.evt.touches
         if (t.length !== 2) return
         e.evt.preventDefault()
         const d = Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)
-        if (pinza.current) onZoom((d - pinza.current) * 0.004) // pellizco para zoom
+        if (pinza.current) foto.cambiarZoom((d - pinza.current) * ZOOM.pellizco)
         pinza.current = d
       }}
       onTouchEnd={() => { pinza.current = null }}
     >
-      {/* Capa 1: marco de la carta */}
+      {/* LAYER 1: frame (hidden in full art) */}
       {!arteCompleto && (
         <Layer listening={false}>
-          <Rect width={CARD_W} height={CARD_H} cornerRadius={36} fill="#F8D030" stroke="#B8901A" strokeWidth={4} />
-          <Group clipFunc={(ctx) => trazoRedondeado(ctx, 28, 28, 694, 994, 20)}>
-            <Rect x={28} y={28} width={694} height={994} fillLinearGradientStartPoint={{ x: 0, y: 28 }}
-              fillLinearGradientEndPoint={{ x: 0, y: 1022 }} fillLinearGradientColorStops={[0, T.a, 1, T.b]} />
-            <Shape stroke={T.stripe} strokeWidth={10} sceneFunc={(ctx, shape) => {
+          <Rect width={CARD_W} height={CARD_H} cornerRadius={RADIO_CARTA} fill={COLORES.borde} stroke={COLORES.bordeLinea} strokeWidth={4} />
+          <Group clipFunc={(ctx) => trazoRedondeado(ctx, INTERIOR.x, INTERIOR.y, INTERIOR.w, INTERIOR.h, INTERIOR.r)}>
+            <Rect x={INTERIOR.x} y={INTERIOR.y} width={INTERIOR.w} height={INTERIOR.h}
+              fillLinearGradientStartPoint={{ x: 0, y: INTERIOR.y }} fillLinearGradientEndPoint={{ x: 0, y: INTERIOR.y + INTERIOR.h }}
+              fillLinearGradientColorStops={[0, T.a, 1, T.b]} />
+            <Shape stroke={T.stripe} strokeWidth={RAYAS.grosor} sceneFunc={(ctx, shape) => {
               ctx.beginPath()
-              for (let i = -1100; i < 800; i += 40) { ctx.moveTo(i, 1050); ctx.lineTo(i + 1050, 0) }
+              for (let i = -1100; i < 800; i += RAYAS.separacion) { ctx.moveTo(i, 1050); ctx.lineTo(i + 1050, 0) }
               ctx.fillStrokeShape(shape)
             }} />
           </Group>
-          <Rect x={52} y={112} width={646} height={488} cornerRadius={4} stroke="#555" strokeWidth={2}
-            fillLinearGradientStartPoint={{ x: 52, y: 112 }} fillLinearGradientEndPoint={{ x: 698, y: 600 }}
-            fillLinearGradientColorStops={[0, '#f4f4f4', 0.5, '#8d8d8d', 1, '#e6e6e6']} />
+          <Rect x={BISEL.x} y={BISEL.y} width={BISEL.w} height={BISEL.h} cornerRadius={4} stroke={COLORES.biselLinea} strokeWidth={2}
+            fillLinearGradientStartPoint={{ x: BISEL.x, y: BISEL.y }} fillLinearGradientEndPoint={{ x: BISEL.x + BISEL.w, y: BISEL.y + BISEL.h }}
+            fillLinearGradientColorStops={COLORES.biselDegradado} />
         </Layer>
       )}
 
-      {/* Capa 2: foto recortada a la ventana (o a toda la carta en arte completo) */}
+      {/* LAYER 2: photo, clipped to its window (rounded card shape in full art) */}
       <Layer>
-        <Group clipFunc={(ctx) => (arteCompleto ? trazoRedondeado(ctx, 0, 0, CARD_W, CARD_H, 36) : ctx.rect(W.x, W.y, W.w, W.h))}>
-          {foto}
+        <Group clipFunc={(ctx) => (arteCompleto ? trazoRedondeado(ctx, 0, 0, CARD_W, CARD_H, RADIO_CARTA) : ctx.rect(W.x, W.y, W.w, W.h))}>
+          {contenidoFoto}
         </Group>
       </Layer>
 
       {!arteCompleto && (
         <>
-          {/* Capa 3: bisel, cabecera y cuadro de texto */}
+          {/* LAYER 3: window edge, header bar, text box */}
           <Layer listening={false}>
-            <Rect {...VENTANA} stroke="#3a3a3a" strokeWidth={4} />
-            <Rect x={VENTANA.x + 2} y={VENTANA.y + 2} width={VENTANA.w - 4} height={VENTANA.h - 4} stroke="rgba(255,255,255,0.55)" strokeWidth={2} />
-            <Rect x={52} y={40} width={646} height={66} cornerRadius={10} fill={panel} />
-            <Rect x={52} y={622} width={646} height={366} cornerRadius={10} fill={panel} stroke="#B8901A" strokeWidth={3} />
+            <Rect {...VENTANA} stroke={COLORES.ventanaLinea} strokeWidth={4} />
+            <Rect x={VENTANA.x + 2} y={VENTANA.y + 2} width={VENTANA.w - 4} height={VENTANA.h - 4} stroke={COLORES.ventanaBrillo} strokeWidth={2} />
+            <Rect x={CABECERA.x} y={CABECERA.y} width={CABECERA.w} height={CABECERA.h} cornerRadius={CABECERA.r} fill={panel} />
+            <Rect x={CAJA_TEXTO.x} y={CAJA_TEXTO.y} width={CAJA_TEXTO.w} height={CAJA_TEXTO.h} cornerRadius={CAJA_TEXTO.r}
+              fill={panel} stroke={COLORES.bordeLinea} strokeWidth={3} />
           </Layer>
 
-          {/* Capa 4: texto (se recrea al cargar la fuente para que el canvas la use) */}
+          {/* LAYER 4: texts (key=tick re-creates them once the font has loaded) */}
           <Layer key={tick}>
-            <Text {...propsTexto} x={68} y={ys.nombre} width={380} wrap="none" ellipsis text={carta.nombre} fontSize={58}
-              onDragEnd={(e) => onY('nombre', e.target.y())} />
-            <Text {...propsTexto} x={440} y={ys.ps} width={242} align="right" wrap="none" text={`PS ${carta.ps}`} fontSize={58}
-              onDragEnd={(e) => onY('ps', e.target.y())} />
-            <Text {...propsTexto} x={76} y={ys.ataque} width={598} wrap="none" ellipsis text={carta.ataque} fontSize={64}
-              onDragEnd={(e) => onY('ataque', e.target.y())} />
-            <Text {...propsTexto} x={76} y={ys.desc} width={598} lineHeight={1.05} text={carta.desc} fontSize={42}
-              onDragEnd={(e) => onY('desc', e.target.y())} />
-            <Text {...propsTexto} x={76} y={ys.pie} width={598} align="center" wrap="none" ellipsis text={carta.pie} fontSize={36}
-              onDragEnd={(e) => onY('pie', e.target.y())} />
+            {textoNodo('nombre', carta.nombre, { wrap: 'none', ellipsis: true })}
+            {textoNodo('ps', `PS ${carta.ps}`, { wrap: 'none', align: 'right' })}
+            {textoNodo('ataque', carta.ataque, { wrap: 'none', ellipsis: true })}
+            {textoNodo('desc', carta.desc)}
+            {textoNodo('pie', carta.pie, { wrap: 'none', ellipsis: true, align: 'center' })}
           </Layer>
         </>
       )}
