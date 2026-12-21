@@ -3,7 +3,23 @@ import { APPS } from '../apps'
 import perfil from '../content/perfil.json'
 import { Columns, Column, Box } from '../retro'
 
+function getSpotifyTrackEmbedUrl(value) {
+  const iframeSource = value.match(/<iframe\b[^>]*\bsrc=["']([^"']+)["']/i)?.[1]
+
+  try {
+    const url = new URL(iframeSource ?? value.trim())
+    if (url.protocol !== 'https:' || url.hostname !== 'open.spotify.com') return null
+
+    const trackId = url.pathname.match(/(?:^|\/)(?:embed\/)?track\/([A-Za-z0-9]+)(?:\/|$)/)?.[1]
+    return trackId ? `https://open.spotify.com/embed/track/${trackId}` : null
+  } catch {
+    return null
+  }
+}
+
 export default function Hub({ onCarta }) {
+  const spotifyEmbedUrl = perfil.audio ? getSpotifyTrackEmbedUrl(perfil.audio) : null
+
   return (
     <main className="perfil">
       <header className="perfil-barra">
@@ -18,15 +34,17 @@ export default function Hub({ onCarta }) {
             </div>
             <div className="perfil-barra">              
               {perfil.audio && (
-                <audio
-                  className="perfil-audio"
-                  controls
-                  preload="metadata"
-                  src={perfil.audio}
-                  aria-label={`Audio de ${perfil.nombre}`}
-                >
-                  Tu navegador no puede reproducir este audio.
-                </audio>
+                spotifyEmbedUrl ? (
+                  <iframe
+                    className="perfil-spotify"
+                    src={spotifyEmbedUrl}
+                    title={`Reproductor de Spotify de ${perfil.nombre}`}
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    loading="lazy"
+                  />
+                ) : (
+                  <p role="alert">Pega un enlace o un iframe de canción de Spotify válido en perfil.json.</p>
+                )
               )}              
             </div>
             <p></p>
